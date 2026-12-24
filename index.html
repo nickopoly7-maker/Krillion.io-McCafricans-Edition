@@ -67,7 +67,7 @@ var app=document.getElementById("app");
 var SB_URL="https://voqewhmqfnxbooidpiyg.supabase.co";
 var SB_KEY="sb_publishable_hyWiDeSouUzAUH8FbQGLvg_rTw1sgCG";
 async function sbRequest(path,options){
-  options=options||{};options.headers=Object.assign({"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"},options.headers||{});
+  options=options||{};options.headers=Object.assign({"apikey":SB_KEY,"Content-Type":"application/json"},options.headers||{});
   var response=await fetch(SB_URL+"/rest/v1/"+path,options);
   if(!response.ok){var detail=await response.text();throw new Error(detail||("Supabase error "+response.status));}
   if(response.status===204)return null;
@@ -167,7 +167,7 @@ function ctl(){
   if(p.done){
     var h='<div class="card"><h2 style="text-align:center">Dive complete</h2><div class="big">'+m(p.total)+'</div><p class="pill" style="text-align:center">You reached the '+zoneOf(p.total)+'</p>';
     p.log.forEach(function(l){h+='<div class="lg"><span>'+esc(l.q)+'<br><i class="sw" style="background:'+(l.c||"#8e9aa6")+'"></i><b>'+esc(l.a)+'</b></span><span>'+(l.m?'+'+m(l.m):'0 m')+'</span></div>'});
-    h+='<p class="pill" style="text-align:center">Your score is being submitted to the shared leaderboard as <b>'+esc(p.name)+'</b>.</p><div class="row" style="justify-content:center;margin-top:12px"><button onclick="saveRes()">Copy result code</button><button onclick="start()">Dive again</button><button onclick="go(\'board\')">Scoreboard</button><button onclick="go(\'home\')">Home</button></div><textarea id="rc" style="display:none;margin-top:10px" readonly></textarea></div>';
+    h+='<p id="submitstatus" class="pill" style="text-align:center">Submitting your score to the shared leaderboard as <b>'+esc(p.name)+'</b>…</p><div class="row" style="justify-content:center;margin-top:12px"><button onclick="saveRes()">Copy result code</button><button onclick="start()">Dive again</button><button onclick="go(\'board\')">Scoreboard</button><button onclick="go(\'home\')">Home</button></div><textarea id="rc" style="display:none;margin-top:10px" readonly></textarea></div>';
     c.innerHTML=h;return;
   }
   var q=game.qs[p.qi];
@@ -190,7 +190,7 @@ function submit(){
 }
 function after(){
   p.busy=false;if(p.timeout){p.gi=game.per-1;p.timeout=0}p.gi++;
-  if(p.gi>=game.per){p.gi=0;p.qi++;if(p.qi>=game.qs.length){p.done=true;var result={n:p.name,g:game.title,s:p.total,l:p.log};addBoard(result);submitScore(result).then(function(){p.onlineSaved=true;}).catch(function(e){console.error("Leaderboard save failed",e);p.onlineError=true;});}}
+  if(p.gi>=game.per){p.gi=0;p.qi++;if(p.qi>=game.qs.length){p.done=true;var result={n:p.name,g:game.title,s:p.total,l:p.log};addBoard(result);submitScore(result).then(function(){p.onlineSaved=true;var status=document.getElementById("submitstatus");if(status)status.textContent="Score saved to the shared leaderboard!";}).catch(function(e){console.error("Leaderboard save failed",e);p.onlineError=true;var status=document.getElementById("submitstatus");if(status)status.textContent="Could not submit your score. Open the leaderboard and try refreshing after checking your connection.";});}}
   if(p.done){stopTimer();ctl()}else{if(p.gi===0)startTimer();
     var keep=p.msg;ctl();
     if(p.gi===0){p.msg="";var c=document.querySelector("#ctl .res");if(c)c.innerHTML="Last: "+keep}
