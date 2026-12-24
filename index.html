@@ -112,6 +112,17 @@ body.home-bg main{max-width:none!important;width:100%!important;height:100svh!im
 @media(max-width:650px){.home-live-board{left:76.8%;top:54%;width:19.5%;height:38.7%;padding:1% .7%}.home-live-board h3{font-size:2vw}.home-score,.home-best{font-size:1.65vw}.home-note{font-size:1.15vw}}
 @media(prefers-reduced-motion:reduce){.home-character{animation:none!important}}
 
+
+.home-live-board{z-index:8!important;box-sizing:border-box!important;background:#052352!important;opacity:1!important;isolation:isolate!important;box-shadow:inset 0 0 0 1px rgba(180,220,255,.18)!important}
+.home-live-board *{position:relative;z-index:1}
+.home-heart-fx{position:absolute;z-index:4;left:14.1%;top:18.4%;width:10.2%;height:7.5%;pointer-events:none}
+.home-heart-fx span{position:absolute;color:#ff75a8;font-family:Arial,sans-serif;font-size:clamp(12px,1.6vw,25px);line-height:1;text-shadow:1px 1px #f8c4db;animation:thoughtHeart 2.1s ease-in-out infinite}
+.home-heart-fx span:nth-child(1){left:6%;top:45%;animation-delay:0s}
+.home-heart-fx span:nth-child(2){right:8%;top:16%;font-size:clamp(10px,1.25vw,20px);animation-delay:.65s}
+.home-heart-fx span:nth-child(3){left:76%;top:68%;font-size:clamp(9px,1.15vw,18px);animation-delay:1.25s}
+@keyframes thoughtHeart{0%,100%{transform:translateY(2px) scale(.88);opacity:.72}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
+@media(prefers-reduced-motion:reduce){.home-heart-fx span{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -218,7 +229,7 @@ function render(){document.body.classList.toggle("home-bg",view==="home");if(vie
 
 function home(){
   app.innerHTML='<section class="home-screen" aria-label="Krillion fishing game homepage">'+
-  '<div class="home-character abdullah" aria-hidden="true"></div><div class="home-character krill" aria-hidden="true"></div>'+
+  '<div class="home-character abdullah" aria-hidden="true"></div><div class="home-character krill" aria-hidden="true"></div><div class="home-heart-fx" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>'+
   '<button class="home-hit play" aria-label="Play Game" title="Play Game" onclick="start()"></button>'+
   '<button class="home-hit board" aria-label="Public Leaderboards" title="Public Leaderboards" onclick="go(\'board\')"></button>'+
   '<button class="home-hit manage" aria-label="Manage Questions, admin only" title="Manage Questions (Admin Only)" onclick="OWNER?go(\'edit\'):go(\'login\')"></button>'+
