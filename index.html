@@ -92,6 +92,26 @@ body.home-bg main{max-width:none;width:100%;min-height:100vh;margin:0;padding:0;
 @media(max-width:760px){.home-screen{padding:16px 12px 24px}.home-title strong{letter-spacing:-2px}.home-scene{height:210px}.home-layout{grid-template-columns:1fr;margin-top:0;gap:16px}.home-board{max-width:480px;width:100%;margin:0 auto}.home-actions{max-width:480px}.home-btn{min-height:55px}.home-island{width:29%}.home-fisher{left:4%;bottom:22%}.home-krill{left:65%}.home-board{min-height:0}.home-note{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.home-fisher,.home-float,.home-krill,.home-splash{animation:none!important}}
 
+
+body.home-bg{margin:0!important;padding:0!important;overflow:hidden;background:#0874d3!important}
+body.home-bg main{max-width:none!important;width:100%!important;height:100svh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.home-screen{position:relative;width:100%;height:100svh;min-height:0;overflow:hidden;background-image:url("https://raw.githubusercontent.com/nickopoly7-maker/Krillion.io-McCafricans-Edition/main/Krillion%20Pixel%20Fishing%20Challenge.png");background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+.home-hit{position:absolute;z-index:5;display:block;padding:0;margin:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:0;cursor:pointer}
+.home-hit:focus-visible{opacity:1;outline:4px dashed #fff!important;background:rgba(255,255,255,.12)!important}
+.home-hit.play{left:31.3%;top:52.7%;width:35.8%;height:10.3%}.home-hit.board{left:31.3%;top:64.2%;width:35.8%;height:9.5%}.home-hit.manage{left:31.3%;top:75.1%;width:35.8%;height:9.4%}.home-hit.login{left:31.3%;top:86.2%;width:35.8%;height:9.2%}
+.home-live-board{position:absolute;z-index:4;left:77.1%;top:54%;width:19.1%;height:38.7%;padding:1.1% .9%;overflow:hidden;background:rgba(5,35,82,.97);color:#fff;text-shadow:1px 1px #06162c;font-family:ui-monospace,"Courier New",monospace;font-weight:800}
+.home-live-board h3{font-family:inherit;font-size:clamp(10px,1.65vw,26px);line-height:1.1;color:#ffd33d;text-align:center;margin:0 0 2.5%}
+.home-score{display:flex;justify-content:space-between;gap:4px;padding:1.15% 0;font-size:clamp(8px,1.35vw,21px);line-height:1.2;white-space:nowrap}.home-score span:first-child{overflow:hidden;text-overflow:ellipsis}.home-score span:last-child{font-variant-numeric:tabular-nums}
+.home-best{border-top:2px solid #8eb8e8;border-bottom:2px solid #8eb8e8;margin-top:2.4%;padding:2.2% 0;text-align:center;font-size:clamp(8px,1.35vw,20px);line-height:1.2}
+.home-note{font-size:clamp(6px,.95vw,14px);line-height:1.2;text-align:center;margin:2.3% 0 0;color:#e3efff}
+.home-character{position:absolute;inset:0;z-index:2;pointer-events:none;background-image:url("https://raw.githubusercontent.com/nickopoly7-maker/Krillion.io-McCafricans-Edition/main/Krillion%20Pixel%20Fishing%20Challenge.png");background-size:100% 100%;background-repeat:no-repeat}
+.home-character.abdullah{clip-path:polygon(7% 26%,9.2% 25.4%,12.4% 26.5%,13.4% 29.2%,12.4% 32.4%,13.2% 34%,15% 34.4%,24.7% 27.2%,25% 28%,16.2% 37.3%,14.1% 38.4%,13.8% 42.2%,12.4% 47.8%,10.5% 48.2%,9.8% 44.7%,8.4% 47.8%,5.1% 47.7%,5.4% 43.6%,6.6% 40.7%,6.6% 36%,6.8% 31.2%);animation:abdullahFloat 3.1s ease-in-out infinite}
+.home-character.krill{clip-path:polygon(62% 38.1%,63.2% 38.2%,64% 39%,66.7% 38.2%,69.4% 39%,70.7% 40.5%,70.1% 43.1%,68.8% 44.4%,66.2% 44.7%,63.9% 44.2%,62.2% 42.5%,61.9% 40.3%);animation:krillSwimExact 2.5s ease-in-out infinite}
+@keyframes abdullahFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes krillSwimExact{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(3px,-4px) rotate(1deg)}65%{transform:translate(-2px,1px) rotate(-1deg)}}
+@media(max-width:650px){.home-live-board{left:76.8%;top:54%;width:19.5%;height:38.7%;padding:1% .7%}.home-live-board h3{font-size:2vw}.home-score,.home-best{font-size:1.65vw}.home-note{font-size:1.15vw}}
+@media(prefers-reduced-motion:reduce){.home-character{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -197,16 +217,13 @@ function head(){return '<h1>Krillion<span>.io</span></h1><p class="sub">McCafric
 function render(){document.body.classList.toggle("home-bg",view==="home");if(view==="home")home();else if(view==="edit")edit();else if(view==="login")ownerLogin();else if(view==="board")boardView();else play()}
 
 function home(){
-  app.innerHTML='<section class="home-screen"><div class="home-skyline"><i class="home-cloud c1"></i><i class="home-cloud c2"></i><i class="home-cloud c3"></i></div>'+
-  '<header class="home-title"><strong>Krillion</strong><span>👑 McCafricans Edition 👑</span></header>'+
-  '<div class="home-scene" aria-hidden="true"><div class="home-island"></div><div class="home-fisher">🏃🏿</div><div class="home-rod"></div><div class="home-line"></div><div class="home-float">🎣</div><div class="home-krill">🦐</div><div class="home-splash">💦</div><div class="home-palms">🌴</div></div>'+
-  '<div class="home-layout"><div><div class="home-actions">'+
-  '<button class="home-btn play" onclick="start()">▶ &nbsp; Play Game</button>'+
-  '<button class="home-btn board" onclick="go(\'board\')">🏆 &nbsp; Public Leaderboards</button>'+
-  (OWNER?'<button class="home-btn manage" onclick="go(\'edit\')">⚙ &nbsp; Manage Questions</button>':'')+
-  '<button class="home-btn login" onclick="'+(OWNER?'ownerLogout()':'go(\'login\')')+'">'+(OWNER?'↪ Sign Out':'↪ Admin Sign-In')+'</button></div>'+
-  (OWNER?'<div class="home-admin-extra"><button onclick="document.getElementById(\'friendImport\').hidden=false">Load a friend’s game</button><div id="friendImport" hidden><textarea id="imp" placeholder="Paste share code"></textarea><button onclick="imp()">Load game</button></div></div>':'')+
-  '</div><aside class="home-board"><h3>👑 Top Scores</h3><div id="homeTopScores"><div class="home-score"><span>Loading…</span><span></span></div></div><div class="home-best" id="homeBest">Your Best: —</div><p class="home-note">Answer details on leaderboard only show rarity, not the answer.</p></aside></div></section>';
+  app.innerHTML='<section class="home-screen" aria-label="Krillion fishing game homepage">'+
+  '<div class="home-character abdullah" aria-hidden="true"></div><div class="home-character krill" aria-hidden="true"></div>'+
+  '<button class="home-hit play" aria-label="Play Game" title="Play Game" onclick="start()"></button>'+
+  '<button class="home-hit board" aria-label="Public Leaderboards" title="Public Leaderboards" onclick="go(\'board\')"></button>'+
+  '<button class="home-hit manage" aria-label="Manage Questions, admin only" title="Manage Questions (Admin Only)" onclick="OWNER?go(\'edit\'):go(\'login\')"></button>'+
+  '<button class="home-hit login" aria-label="Admin Sign-In" title="Admin Sign-In" onclick="OWNER?ownerLogout():go(\'login\')"></button>'+
+  '<aside class="home-live-board"><h3>👑 Top Scores</h3><div id="homeTopScores"><div class="home-score"><span>Loading…</span><span></span></div></div><div class="home-best" id="homeBest">Your Best: —</div><p class="home-note">Answer details on leaderboard will only show rarity, not the answer.</p></aside></section>';
   refreshHomeScores();
 }
 async function refreshHomeScores(){
