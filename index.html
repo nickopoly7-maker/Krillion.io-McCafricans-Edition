@@ -98,7 +98,7 @@ body.home-bg main{max-width:none!important;width:100%!important;height:100svh!im
 .home-screen{position:relative;width:100%;height:100svh;min-height:0;overflow:hidden;background-image:url("https://raw.githubusercontent.com/nickopoly7-maker/Krillion.io-McCafricans-Edition/main/krillion_animated_menu.gif");background-size:100% 100%;background-position:center;background-repeat:no-repeat}
 .home-hit{position:absolute;z-index:5;display:block;padding:0;margin:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;opacity:0;cursor:pointer}
 .home-hit:focus-visible{opacity:1;outline:4px dashed #fff!important;background:rgba(255,255,255,.12)!important}
-.home-hit.play{left:32.5%;top:54.3%;width:39.5%;height:10.5%}.home-hit.board{left:32.5%;top:65.4%;width:39.5%;height:10.0%}.home-hit.manage{left:32.5%;top:76.4%;width:39.5%;height:10.0%}.home-hit.login{left:32.5%;top:87.5%;width:39.5%;height:10.0%}
+.home-hit.play{left:30.5%;top:54.2%;width:38%;height:11%}.home-hit.board{left:30.5%;top:65.8%;width:38%;height:10.2%}.home-hit.manage{left:30.5%;top:76.5%;width:38%;height:10.3%}.home-hit.login{left:30.5%;top:87.2%;width:38%;height:10.4%}
 .home-live-board{position:absolute;z-index:4;left:80.0%;top:57.2%;width:18.7%;height:39.2%;padding:1.1% .9%;overflow:hidden;background:rgba(5,35,82,.98);color:#fff;text-shadow:1px 1px #06162c;font-family:ui-monospace,"Courier New",monospace;font-weight:800}
 .home-live-board h3{font-family:inherit;font-size:clamp(10px,1.65vw,26px);line-height:1.1;color:#ffd33d;text-align:center;margin:0 0 2.5%}
 .home-score{display:flex;justify-content:space-between;gap:4px;padding:1.15% 0;font-size:clamp(8px,1.35vw,21px);line-height:1.2;white-space:nowrap}.home-score span:first-child{overflow:hidden;text-overflow:ellipsis}.home-score span:last-child{font-variant-numeric:tabular-nums}
@@ -122,6 +122,109 @@ body.home-bg main{max-width:none!important;width:100%!important;height:100svh!im
 .home-heart-fx span:nth-child(3){left:76%;top:68%;font-size:clamp(9px,1.15vw,18px);animation-delay:1.25s}
 @keyframes thoughtHeart{0%,100%{transform:translateY(2px) scale(.88);opacity:.72}50%{transform:translateY(-5px) scale(1.15);opacity:1}}
 @media(prefers-reduced-motion:reduce){.home-heart-fx span{animation:none!important}}
+
+
+/* === Krillion: full-game arcade atmosphere === */
+body:not(.home-bg){
+  min-height:100vh!important;
+  color:#f3f8ff!important;
+  background:
+    radial-gradient(ellipse at 12% 8%,rgba(34,211,238,.20),transparent 35%),
+    radial-gradient(ellipse at 88% 18%,rgba(168,85,247,.17),transparent 34%),
+    radial-gradient(ellipse at 55% 100%,rgba(14,165,233,.2),transparent 42%),
+    linear-gradient(145deg,#06172f 0%,#092b50 48%,#101b45 100%)!important;
+  background-attachment:fixed!important;
+}
+body:not(.home-bg):before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.28;
+  background-image:radial-gradient(circle at 8% 22%,#8be9ff 0 2px,transparent 3px),radial-gradient(circle at 78% 36%,#8be9ff 0 1.5px,transparent 3px),radial-gradient(circle at 35% 82%,#c4b5fd 0 2px,transparent 3px),radial-gradient(circle at 91% 76%,#8be9ff 0 2px,transparent 3px);
+  background-size:190px 210px,260px 230px,220px 260px,300px 250px;
+  animation:krillionDrift 22s linear infinite;
+}
+@keyframes krillionDrift{from{background-position:0 0,0 0,0 0,0 0}to{background-position:0 -210px,0 -230px,0 -260px,0 -250px}}
+body:not(.home-bg) main{
+  position:relative;z-index:1;max-width:980px!important;padding:30px 20px 64px!important;
+}
+body:not(.home-bg) h1{
+  color:#ffcf4a!important;font-size:clamp(30px,5vw,46px)!important;font-weight:1000!important;
+  letter-spacing:-1.5px!important;text-shadow:0 3px 0 #7c3b13,0 0 22px rgba(250,204,21,.28);
+}
+body:not(.home-bg) h1 span{color:#48d9ff!important;text-shadow:0 2px 0 #075985,0 0 18px rgba(56,189,248,.45)}
+body:not(.home-bg) .sub{color:#b9d9f4!important;font-size:15px!important;margin:5px 0 22px!important}
+body:not(.home-bg) h2{color:#ffe08a!important;font-weight:900!important;text-shadow:0 2px 10px rgba(245,158,11,.15)}
+body:not(.home-bg) .card{
+  color:#f3f8ff!important;background:linear-gradient(145deg,rgba(13,49,83,.94),rgba(14,30,68,.96))!important;
+  border:1px solid rgba(112,204,255,.38)!important;border-radius:18px!important;padding:20px!important;margin:16px 0!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(8px);
+}
+body:not(.home-bg) .pill,body:not(.home-bg) label{color:#b8d7f1!important}
+body:not(.home-bg) label{font-weight:750!important;letter-spacing:.15px}
+body:not(.home-bg) input,body:not(.home-bg) textarea,body:not(.home-bg) select{
+  color:#f8fbff!important;background:#071d39!important;border:1px solid #37658e!important;border-radius:11px!important;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.22);accent-color:#36c9f2;
+}
+body:not(.home-bg) input::placeholder,body:not(.home-bg) textarea::placeholder{color:#799bb9!important}
+body:not(.home-bg) input:focus,body:not(.home-bg) textarea:focus,body:not(.home-bg) select:focus{
+  outline:2px solid #39c9f4!important;border-color:#39c9f4!important;box-shadow:0 0 0 4px rgba(57,201,244,.13)!important;
+}
+body:not(.home-bg) button{
+  color:#effaff!important;background:linear-gradient(180deg,#1c4773,#12365f)!important;border:1px solid #4c8bb8!important;
+  border-radius:12px!important;font-weight:800!important;padding:10px 16px!important;
+  box-shadow:0 4px 0 #061a32,0 7px 16px rgba(0,0,0,.18)!important;transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
+}
+body:not(.home-bg) button:hover{filter:brightness(1.2) saturate(1.2);transform:translateY(-2px);border-color:#8be9ff!important}
+body:not(.home-bg) button:active{transform:translateY(2px);box-shadow:0 1px 0 #061a32!important}
+body:not(.home-bg) button.p{
+  color:#05213a!important;background:linear-gradient(180deg,#7df5cf,#26c6a0)!important;border-color:#8fffe0!important;
+  box-shadow:0 4px 0 #08785f,0 7px 18px rgba(16,185,129,.2)!important;
+}
+body:not(.home-bg) button.d{color:#fff!important;background:linear-gradient(180deg,#f87171,#c0264b)!important;border-color:#fb9aa5!important}
+body:not(.home-bg) .q{
+  color:#fff!important;font-size:clamp(21px,3.2vw,30px)!important;font-weight:950!important;line-height:1.25;
+  text-shadow:0 2px 0 #12365f,0 0 20px rgba(56,189,248,.2);padding:20px 10px!important;
+}
+body:not(.home-bg) .big{color:#ffd34d!important;font-size:clamp(42px,8vw,68px)!important;text-shadow:0 3px 0 #854d0e,0 0 26px rgba(250,204,21,.25)}
+body:not(.home-bg) .res{color:#fff!important;background:linear-gradient(100deg,rgba(8,47,73,.96),rgba(35,55,105,.96))!important;border:1px solid rgba(125,211,252,.25)}
+body:not(.home-bg) .lg{color:#eff8ff!important;border-bottom:1px solid rgba(125,190,230,.2)!important;padding:9px 2px!important}
+body:not(.home-bg) details{padding:10px 12px!important;border:1px solid rgba(125,190,230,.2);border-radius:11px;background:rgba(4,19,44,.35)}
+body:not(.home-bg) details[open]{background:rgba(12,57,89,.7);border-color:rgba(56,189,248,.45)}
+body:not(.home-bg) summary{color:#e5f5ff!important;cursor:pointer}
+body:not(.home-bg) canvas{
+  height:clamp(260px,43vh,410px)!important;border:2px solid rgba(91,211,255,.65)!important;border-radius:20px!important;
+  background:linear-gradient(#39b9e8,#06386f);box-shadow:0 14px 36px rgba(0,0,0,.32),0 0 24px rgba(34,211,238,.13);
+}
+body:not(.home-bg) #ctl{animation:ctlEnter .35s ease both}
+@keyframes ctlEnter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+body:not(.home-bg) .tr input,body:not(.home-bg) .ar input,body:not(.home-bg) .ar select{min-width:0}
+body:not(.home-bg) .sw{box-shadow:0 0 10px currentColor}
+@media(max-width:600px){
+  body:not(.home-bg) main{padding:20px 12px 42px!important}
+  body:not(.home-bg) .card{padding:15px!important;border-radius:15px!important}
+  body:not(.home-bg) .row{gap:9px}
+  body:not(.home-bg) button{padding:10px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){body:not(.home-bg):before,body:not(.home-bg) #ctl{animation:none!important}}
+
+/* Cover the complete scoreboard printed in the animated menu artwork */
+.home-live-board{
+  left:75.25%!important;top:56.25%!important;width:24.1%!important;height:43.25%!important;
+  padding:1.25% 1.05%!important;box-sizing:border-box!important;overflow:hidden!important;
+  border:2px solid #7ecaff!important;border-radius:5px!important;
+  background:rgba(4,29,72,.995)!important;
+  box-shadow:inset 0 0 0 2px rgba(179,225,255,.12),0 0 12px rgba(0,0,0,.35)!important;
+  z-index:9!important;
+}
+.home-live-board h3{font-size:clamp(9px,1.5vw,22px)!important;margin:0 0 3%!important}
+.home-live-board .home-score{font-size:clamp(8px,1.08vw,16px)!important;padding:1.2% 0!important;line-height:1.15!important}
+.home-live-board .home-best{font-size:clamp(8px,1.08vw,16px)!important;margin-top:2%!important;padding:2% 0!important}
+.home-live-board .home-note{font-size:clamp(6px,.72vw,11px)!important;margin-top:2%!important;line-height:1.15!important}
+@media(max-width:650px){
+  .home-live-board{left:75.25%!important;top:56.25%!important;width:24.1%!important;height:43.25%!important;padding:1.2% .8%!important}
+  .home-live-board h3{font-size:2vw!important}
+  .home-live-board .home-score,.home-live-board .home-best{font-size:1.55vw!important}
+  .home-live-board .home-note{font-size:1.02vw!important}
+}
 
 </style>
 </head>
