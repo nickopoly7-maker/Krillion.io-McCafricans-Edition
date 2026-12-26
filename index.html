@@ -438,13 +438,18 @@ function submit(){
   if(p.busy)return;
   var v=document.getElementById("ans").value.trim();if(!v)return;
   var q=game.qs[p.qi],i=match(q,v),pts=0,label,col="#8e9aa6",nds=0;
-  if(i!==null&&p.used.indexOf(p.qi+"-"+i)>-1){p.msg="You already gave that one. Try another!";ctl();return}
-  if(i===null){label="Not on the board. The shrimp floats in place."}
-  else{var t=game.tiers[q.as[i].i]||{n:"",p:0};pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}}
+  // An unrecognized guess is simply ignored: keep the prompt and timer running.
+  if(i===null){
+    var input=document.getElementById("ans"),hintBox=document.getElementById("hint");
+    if(input){input.value="";input.focus()}
+    if(hintBox)hintBox.innerHTML="";
+    return;
+  }
+  if(p.used.indexOf(p.qi+"-"+i)>-1){p.msg="You already gave that one. Try another!";ctl();return}
+  var t=game.tiers[q.as[i].i]||{n:"",p:0};pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
   p.log.push({q:q.q,a:v,m:pts,c:col});var from=p.total;p.total+=pts;p.busy=true;p.msg=label;p.col=col;pcol=col;ctl();
   dive(nds===2?[from+pts/2,p.total]:[p.total],after);
-  if(i===null)pop("Not on the board","The shrimp floats in place","#8e9aa6",0);
-  else{var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep)}
+  var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep);
 }
 function after(){
   p.busy=false;if(p.timeout){p.gi=game.per-1;p.timeout=0}p.gi++;
