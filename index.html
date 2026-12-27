@@ -226,6 +226,23 @@ body:not(.home-bg) .sw{box-shadow:0 0 10px currentColor}
   .home-live-board .home-note{font-size:1.02vw!important}
 }
 
+
+/* Question suggestions */
+.home-suggest{position:absolute;z-index:8;top:2.2%;right:2.2%;width:clamp(42px,4.2vw,60px);height:clamp(42px,4.2vw,60px);padding:0!important;border:3px solid #101010!important;border-radius:50%!important;background:#1876ed!important;color:#fff!important;font-size:clamp(20px,2vw,29px)!important;font-weight:950!important;box-shadow:0 5px 0 #101010!important;text-shadow:2px 2px #101010}
+.home-suggest:hover{filter:brightness(1.16);transform:translateY(-1px)}
+.home-suggest:active{transform:translateY(4px);box-shadow:0 1px 0 #101010!important}
+.suggest-shade{position:fixed;z-index:200;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(1,10,25,.78);backdrop-filter:blur(5px)}
+.suggest-card{width:min(100%,520px);max-height:90vh;overflow:auto;background:linear-gradient(155deg,#123c70,#071b38);border:3px solid #4dbbff;border-radius:20px;padding:22px;color:#fff;box-shadow:0 0 35px rgba(35,166,255,.35)}
+.suggest-card h2{color:#ffda55;text-align:center;font-size:25px;margin:0 0 6px}
+.suggest-card p{color:#d4eaff;text-align:center;margin:0 0 14px}
+.suggest-card label{color:#d4eaff}
+.suggest-card input,.suggest-card textarea{background:#061a32;color:#fff;border:2px solid #3b83b9}
+.suggest-card textarea{min-height:88px}
+.suggest-card .suggest-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.suggest-card button{border:2px solid #101010;border-radius:11px;font-weight:850;box-shadow:0 4px 0 #101010}
+.suggest-card button.p{background:#28c94d!important;color:#fff!important}
+.suggest-card button:not(.p){background:#1876ed;color:#fff}
+@media(max-width:650px){.home-suggest{top:2%;right:3%}.suggest-card{padding:17px}}
 </style>
 </head>
 <body>
@@ -337,6 +354,7 @@ function home(){
   '<button class="home-hit board" aria-label="Public Leaderboards" title="Public Leaderboards" onclick="go(\'board\')"></button>'+
   '<button class="home-hit manage" aria-label="Manage Questions, admin only" title="Manage Questions (Admin Only)" onclick="OWNER?go(\'edit\'):go(\'login\')"></button>'+
   '<button class="home-hit login" aria-label="Admin Sign-In" title="Admin Sign-In" onclick="OWNER?ownerLogout():go(\'login\')"></button>'+
+  '<button class="home-suggest" aria-label="Suggest a question" title="Suggest a question" onclick="openSuggestion(\'home\')">?</button>'+
   '<aside class="home-live-board"><h3>👑 Top Scores</h3><div id="homeTopScores"><div class="home-score"><span>Loading…</span><span></span></div></div><div class="home-best" id="homeBest">Your Best: —</div><p class="home-note">Answer details on leaderboard will only show rarity, not the answer.</p></aside></section>';
   refreshHomeScores();
 }
@@ -425,7 +443,7 @@ function ctl(){
   if(p.done){
     var h='<div class="card"><h2 style="text-align:center">Dive complete</h2><div class="big">'+m(p.total)+'</div><p class="pill" style="text-align:center">You reached the '+zoneOf(p.total)+'</p>';
     p.log.forEach(function(l){h+='<div class="lg"><span>'+esc(l.q)+'<br><i class="sw" style="background:'+(l.c||"#8e9aa6")+'"></i><b>'+esc(l.a)+'</b></span><span>'+(l.m?'+'+m(l.m):'0 m')+'</span></div>'});
-    h+='<p id="submitstatus" class="pill" style="text-align:center">Submitting your score to the shared leaderboard as <b>'+esc(p.name)+'</b>…</p><div class="row" style="justify-content:center;margin-top:12px"><button onclick="saveRes()">Copy result code</button><button onclick="start()">Dive again</button><button onclick="go(\'board\')">Scoreboard</button><button onclick="go(\'home\')">Home</button></div><textarea id="rc" style="display:none;margin-top:10px" readonly></textarea></div>';
+    h+='<p id="submitstatus" class="pill" style="text-align:center">Submitting your score to the shared leaderboard as <b>'+esc(p.name)+'</b>…</p><div class="row" style="justify-content:center;margin-top:12px"><button onclick="openSuggestion(\'match\')">💡 Suggest a question</button><button onclick="saveRes()">Copy result code</button><button onclick="start()">Dive again</button><button onclick="go(\'board\')">Scoreboard</button><button onclick="go(\'home\')">Home</button></div><textarea id="rc" style="display:none;margin-top:10px" readonly></textarea></div>';
     c.innerHTML=h;return;
   }
   var q=game.qs[p.qi];
@@ -457,6 +475,34 @@ function after(){
   if(p.done){stopTimer();ctl()}else{if(p.gi===0)startTimer();
     var keep=p.msg;ctl();
     if(p.gi===0){p.msg="";var c=document.querySelector("#ctl .res");if(c)c.innerHTML="Last: "+keep}
+  }
+}
+function closeSuggestion(){var modal=document.getElementById("suggestionModal");if(modal)modal.remove()}
+function openSuggestion(source){
+  closeSuggestion();
+  var modal=document.createElement("div");modal.id="suggestionModal";modal.className="suggest-shade";
+  modal.innerHTML='<form class="suggest-card" onsubmit="sendSuggestion(event,\''+source+'\')"><h2>💡 Suggest a Question</h2><p>Got a question we missed? Send it in for the next update.</p><label for="suggestQuestion">Question</label><textarea id="suggestQuestion" maxlength="300" required placeholder="What question should we add?"></textarea><label for="suggestAnswer">Correct answer</label><input id="suggestAnswer" maxlength="160" required placeholder="What answer should be on the board?"><label for="suggestName">Your name (optional)</label><input id="suggestName" maxlength="40" placeholder="Who’s suggesting it?"><div id="suggestStatus" class="pill" style="color:#d4eaff;text-align:center;margin-top:10px"></div><div class="suggest-actions"><button type="button" onclick="closeSuggestion()">Cancel</button><button class="p" id="suggestSubmit" type="submit">Send Suggestion</button></div></form>';
+  modal.addEventListener("click",function(e){if(e.target===modal)closeSuggestion()});
+  document.body.appendChild(modal);
+  setTimeout(function(){var q=document.getElementById("suggestQuestion");if(q)q.focus()},30);
+}
+async function sendSuggestion(event,source){
+  event.preventDefault();
+  var question=document.getElementById("suggestQuestion").value.trim();
+  var answer=document.getElementById("suggestAnswer").value.trim();
+  var name=(document.getElementById("suggestName").value.trim()||"Anonymous").slice(0,40);
+  var status=document.getElementById("suggestStatus"),button=document.getElementById("suggestSubmit");
+  if(!question||!answer)return;
+  button.disabled=true;button.textContent="Sending…";status.textContent="Submitting your suggestion…";
+  try{
+    await sbRequest("krillion_suggestions",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({question:question,answer:answer,player_name:name,source:source,game_title:game&&game.title?game.title:"Krillion.io"})});
+    status.textContent="Thanks! Your suggestion has been sent.";
+    button.textContent="Sent!";
+    setTimeout(closeSuggestion,1300);
+  }catch(error){
+    console.error("Suggestion submission failed",error);
+    status.textContent="Could not send yet. The suggestions table may need to be set up by the site admin.";
+    button.disabled=false;button.textContent="Try Again";
   }
 }
 function copyRes(){var t="AbdullahKrillion: "+game.title+"\nMy shrimp dove "+m(p.total)+" ("+zoneOf(p.total)+")";try{navigator.clipboard.writeText(t);alert("Copied!")}catch(e){alert(t)}}
