@@ -364,7 +364,7 @@ async function refreshHomeScores(){
     var rows=await sbRequest('krillion_scores?select=player_name,game_title,score&order=score.desc&limit=1000');
     if(view!=="home")return;
     var best={};rows.forEach(function(r){var k=r.game_title+"\\u0000"+String(r.player_name).trim().toLowerCase();if(!best[k]||Number(r.score)>Number(best[k].score))best[k]=r});
-    var list=Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return Number(b.score)-Number(a.score)}).slice(0,5);
+    var list=Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return Number(b.score)-Number(a.score)}).slice(0,10);
     target.innerHTML=list.length?list.map(function(r,i){return '<div class="home-score"><span>'+(i+1)+'. &nbsp;'+esc(r.player_name)+'</span><span>'+Math.round(Number(r.score)).toLocaleString("en-US")+'</span></div>'}).join(''):'<div class="home-score"><span>No scores yet</span><span>—</span></div>';
     var nm=lsName(),my=nm?Object.keys(best).map(function(k){return best[k]}).filter(function(r){return String(r.player_name).trim().toLowerCase()===nm.trim().toLowerCase()}).sort(function(a,b){return Number(b.score)-Number(a.score)})[0]:null;
     var b=document.getElementById("homeBest");if(b)b.textContent="Your Best: "+(my?Math.round(Number(my.score)).toLocaleString("en-US"):"—");
