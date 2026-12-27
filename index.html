@@ -470,6 +470,7 @@ function submit(){
   var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep);
 }
 function after(){
+  dismissKrillionPopup();
   p.busy=false;if(p.timeout){p.gi=game.per-1;p.timeout=0}p.gi++;
   if(p.gi>=game.per){p.gi=0;p.qi++;if(p.qi>=game.qs.length){p.done=true;var result={n:p.name,g:game.title,s:p.total,l:p.log};addBoard(result);submitScore(result).then(function(){p.onlineSaved=true;var status=document.getElementById("submitstatus");if(status)status.textContent="Score saved to the shared leaderboard!";}).catch(function(e){console.error("Leaderboard save failed",e);p.onlineError=true;var status=document.getElementById("submitstatus");if(status)status.textContent="Could not submit your score. Open the leaderboard and try refreshing after checking your connection.";});}}
   if(p.done){stopTimer();ctl()}else{if(p.gi===0)startTimer();
@@ -506,25 +507,20 @@ async function sendSuggestion(event,source){
   }
 }
 function copyRes(){var t="AbdullahKrillion: "+game.title+"\nMy shrimp dove "+m(p.total)+" ("+zoneOf(p.total)+")";try{navigator.clipboard.writeText(t);alert("Copied!")}catch(e){alert(t)}}
+var krillionPopupTimer=null;
+function dismissKrillionPopup(){
+  if(krillionPopupTimer!==null){clearTimeout(krillionPopupTimer);krillionPopupTimer=null}
+  var popup=document.getElementById("pop");
+  if(popup){popup.style.setProperty("display","none","important");popup.remove()}
+}
 function pop(txt,sub,col,epic){
-  // Each celebration owns its own cleanup; no shared timer can leave a stale overlay behind.
-  var previous=document.getElementById("pop");
-  if(previous)previous.remove();
+  dismissKrillionPopup();
   var o=document.createElement("div");
-  o.id="pop";
-  o.className=epic?"pop epic":"pop";
+  o.id="pop";o.className=epic?"pop epic":"pop";
   o.innerHTML=(epic?'<div class="pe">ONE IN A KRILLION!</div>':'')+'<div class="pt" style="color:'+col+'">'+esc(txt)+'</div><div class="ps">'+esc(sub)+'</div>';
-  // Override the full-screen CSS animation and explicitly remove the element.
-  o.style.setProperty("animation","none","important");
-  o.style.setProperty("opacity","1","important");
-  o.style.setProperty("transition","opacity .35s ease");
   document.body.appendChild(o);
-  var lifetime=epic?2600:1500;
-  window.setTimeout(function(){
-    if(!o.isConnected)return;
-    o.style.setProperty("opacity","0","important");
-    window.setTimeout(function(){if(o.isConnected)o.remove()},400);
-  },lifetime);
+  // Hard removal, independent of CSS animation/opacity and browser animation state.
+  krillionPopupTimer=window.setTimeout(dismissKrillionPopup,epic?3000:1900);
   if(epic){confetti();window.setTimeout(confetti,700)}
 }
 function confetti(){
