@@ -460,20 +460,26 @@ function after(){
   }
 }
 function copyRes(){var t="AbdullahKrillion: "+game.title+"\nMy shrimp dove "+m(p.total)+" ("+zoneOf(p.total)+")";try{navigator.clipboard.writeText(t);alert("Copied!")}catch(e){alert(t)}}
-var popTimer=0;
 function pop(txt,sub,col,epic){
-  var old=document.getElementById("pop");
-  if(popTimer){clearTimeout(popTimer);popTimer=0}
-  if(old)old.remove();
-  var o=document.createElement("div");o.id="pop";o.className=epic?"pop epic":"pop";
+  // Each celebration owns its own cleanup; no shared timer can leave a stale overlay behind.
+  var previous=document.getElementById("pop");
+  if(previous)previous.remove();
+  var o=document.createElement("div");
+  o.id="pop";
+  o.className=epic?"pop epic":"pop";
   o.innerHTML=(epic?'<div class="pe">ONE IN A KRILLION!</div>':'')+'<div class="pt" style="color:'+col+'">'+esc(txt)+'</div><div class="ps">'+esc(sub)+'</div>';
-  o.style.animation="none";o.style.opacity="1";o.style.transition="opacity .45s ease";
+  // Override the full-screen CSS animation and explicitly remove the element.
+  o.style.setProperty("animation","none","important");
+  o.style.setProperty("opacity","1","important");
+  o.style.setProperty("transition","opacity .35s ease");
   document.body.appendChild(o);
-  popTimer=setTimeout(function(){
-    o.style.opacity="0";
-    popTimer=setTimeout(function(){if(o.parentNode)o.remove();popTimer=0},500);
-  },epic?3200:1700);
-  if(epic){confetti();setTimeout(confetti,700)}
+  var lifetime=epic?2600:1500;
+  window.setTimeout(function(){
+    if(!o.isConnected)return;
+    o.style.setProperty("opacity","0","important");
+    window.setTimeout(function(){if(o.isConnected)o.remove()},400);
+  },lifetime);
+  if(epic){confetti();window.setTimeout(confetti,700)}
 }
 function confetti(){
   var c=document.getElementById("cf");
