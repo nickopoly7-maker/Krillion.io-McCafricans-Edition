@@ -352,6 +352,7 @@ async function initApp(){
 }
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function m(n){return Math.round(n).toLocaleString("en-US")+" m"}
+function points(n){return Math.round(Number(n)||0).toLocaleString("en-US")+" pts"}
 function enc(g){return btoa(unescape(encodeURIComponent(JSON.stringify(g))))}
 function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s.trim()))))}
 function go(v){if(v==="edit"&&!OWNER)v="home";stop();stopTimer();if(full){game=full;full=null}view=v;render();if(v==="home")refreshCloudGame()}
@@ -376,9 +377,9 @@ async function refreshHomeScores(){
     if(view!=="home")return;
     var best={};rows.forEach(function(r){var k=r.game_title+"\\u0000"+String(r.player_name).trim().toLowerCase();if(!best[k]||Number(r.score)>Number(best[k].score))best[k]=r});
     var list=Object.keys(best).map(function(k){return best[k]}).sort(function(a,b){return Number(b.score)-Number(a.score)}).slice(0,10);
-    target.innerHTML=list.length?list.map(function(r,i){return '<div class="home-score"><span>'+(i+1)+'. &nbsp;'+esc(r.player_name)+'</span><span>'+Math.round(Number(r.score)).toLocaleString("en-US")+'</span></div>'}).join(''):'<div class="home-score"><span>No scores yet</span><span>—</span></div>';
+    target.innerHTML=list.length?list.map(function(r,i){return '<div class="home-score"><span>'+(i+1)+'. &nbsp;'+esc(r.player_name)+'</span><span>'+points(r.score)+'</span></div>'}).join(''):'<div class="home-score"><span>No scores yet</span><span>—</span></div>';
     var nm=lsName(),my=nm?Object.keys(best).map(function(k){return best[k]}).filter(function(r){return String(r.player_name).trim().toLowerCase()===nm.trim().toLowerCase()}).sort(function(a,b){return Number(b.score)-Number(a.score)})[0]:null;
-    var b=document.getElementById("homeBest");if(b)b.textContent="Your Best: "+(my?Math.round(Number(my.score)).toLocaleString("en-US"):"—");
+    var b=document.getElementById("homeBest");if(b)b.textContent="Your Best: "+(my?points(my.score):"—");
   }catch(e){target.innerHTML='<div class="home-score"><span>Leaderboard unavailable</span><span>↻</span></div>';console.error(e)}
 }
 function imp(){
@@ -455,8 +456,8 @@ function ctl(){
   if(p.needName){c.innerHTML='<div class="card"><div class="q">Who’s diving?</div><div class="row" style="justify-content:center"><input id="nm" maxlength="24" placeholder="Enter your name" value="'+esc(p.name)+'" onkeydown="if(event.key===\'Enter\')setName()" style="max-width:260px"><button class="p" onclick="setName()">Continue</button></div></div>';setTimeout(function(){var e=document.getElementById("nm");if(e)e.focus()},50);return}
   if(p.intro){c.innerHTML='<div class="card"><div class="q">Here comes the dive</div><p class="pill" style="text-align:center">Common answers take one short dive. Niche answers take two, and the colour shows how niche they were. You get 25 seconds per prompt.</p><div class="row" style="justify-content:center">'+(p.introDone?'<button class="p" onclick="skipIntro()">Okay, let’s dive!</button>':'<button onclick="skipIntro()">Skip</button>')+'</div></div>';return}
   if(p.done){
-    var h='<div class="card"><h2 style="text-align:center">Dive complete</h2><div class="big">'+m(p.total)+'</div><p class="pill" style="text-align:center">You reached the '+zoneOf(p.total)+'</p>';
-    p.log.forEach(function(l){h+='<div class="lg"><span>'+esc(l.q)+'<br><i class="sw" style="background:'+(l.c||"#8e9aa6")+'"></i><b>'+esc(l.a)+'</b></span><span>'+(l.m?'+'+m(l.m):'0 m')+'</span></div>'});
+    var h='<div class="card"><h2 style="text-align:center">Dive complete</h2><div class="big">'+points(p.total)+'</div><p class="pill" style="text-align:center">Depth reached: '+m(p.total)+' · '+zoneOf(p.total)+'</p>';
+    p.log.forEach(function(l){h+='<div class="lg"><span>'+esc(l.q)+'<br><i class="sw" style="background:'+(l.c||"#8e9aa6")+'"></i><b>'+esc(l.a)+'</b></span><span>'+(l.m?'+'+points(l.m):'0 pts')+'</span></div>'});
     h+='<p id="submitstatus" class="pill" style="text-align:center">Submitting your score to the shared leaderboard as <b>'+esc(p.name)+'</b>…</p><div class="row" style="justify-content:center;margin-top:12px"><button onclick="openSuggestion(\'match\')">💡 Suggest a question</button><button onclick="saveRes()">Copy result code</button><button onclick="start()">Dive again</button><button onclick="go(\'board\')">Scoreboard</button><button onclick="go(\'home\')">Home</button></div><textarea id="rc" style="display:none;margin-top:10px" readonly></textarea></div>';
     c.innerHTML=h;return;
   }
@@ -483,10 +484,10 @@ function submit(){
   var restrictedPrompt=[1,13,15].indexOf((p.promptNumbers||[])[p.qi])!==-1;
   var krillionAnswer=String(t.n||"").toLowerCase().indexOf("one in a krillion")!==-1;
   if(sidName&&restrictedPrompt&&krillionAnswer){p.used.push(p.qi+"-"+i);p.log.push({q:q.q,a:q.as[i].t,m:0,c:"#ffcc39"});p.busy=true;p.sidWarning=1;ctl();return}
-  pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
+  pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label='<b style="font-size:1.35em;color:var(--hi)">+'+points(pts)+'</b><br><small>'+esc(t.n)+' · depth: '+nds+(nds===2?" dives":" dive")+'</small>';var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
   p.log.push({q:q.q,a:v,m:pts,c:col});var from=p.total;p.total+=pts;p.busy=true;p.msg=label;p.col=col;pcol=col;ctl();
   dive(nds===2?[from+pts/2,p.total]:[p.total],after);
-  var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep);
+  var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop("+"+points(pts),tt.n+" · depth: "+nds+(nds===2?" dives":" dive"),col,ep);
 }
 function exitGame(){if(confirm("Exit this dive and return to the homepage? Your current score will not be submitted."))go("home")}
 function ackSidWarning(){p.sidWarning=0;after()}
@@ -648,7 +649,7 @@ async function boardView(){
       out+='<div class="card"><h2>'+esc(g)+'</h2>';
       groups[g].sort(function(a,b){return Number(b.score)-Number(a.score)}).forEach(function(r,i){
         var log=Array.isArray(r.details)?r.details:[];
-        out+='<details style="margin:6px 0"><summary><b>'+(i+1)+'. '+esc(r.player_name)+'</b> — '+m(r.score)+'</summary>'+log.map(function(l){return '<div class="lg"><span>'+esc(l.q||'')+'</span><span>Rarity: '+(l.m?'+':'')+m(l.m||0)+'</span></div>'}).join('')+(OWNER?'<div style="text-align:right;margin-top:8px"><button class="d" onclick="deleteLeaderboardScore(\''+String(r.id).replace(/'/g,'')+'\')">Delete this score</button></div>':'')+'</details>';
+        out+='<details style="margin:6px 0"><summary><b>'+(i+1)+'. '+esc(r.player_name)+'</b> — '+points(r.score)+'</summary>'+log.map(function(l){return '<div class="lg"><span>'+esc(l.q||'')+'</span><span>Rarity: '+(l.m?'+':'')+points(l.m||0)+'</span></div>'}).join('')+(OWNER?'<div style="text-align:right;margin-top:8px"><button class="d" onclick="deleteLeaderboardScore(\''+String(r.id).replace(/'/g,'')+'\')">Delete this score</button></div>':'')+'</details>';
       });out+='</div>';
     });
     if(!out)out='<div class="card pill">No scores yet. Be the first to complete a dive!</div>';
