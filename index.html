@@ -479,7 +479,7 @@ function submit(){
   }
   if(p.used.indexOf(p.qi+"-"+i)>-1){p.msg="You already gave that one. Try another!";ctl();return}
   var t=game.tiers[q.as[i].i]||{n:"",p:0};
-  var sidName=/(^|[^a-z])sid([^a-z]|$)/i.test(String(p.name||""));
+  var sidName=/sid/i.test(String(p.name||""));
   var restrictedPrompt=[1,13,15].indexOf((p.promptNumbers||[])[p.qi])!==-1;
   if(sidName&&restrictedPrompt){p.used.push(p.qi+"-"+i);p.log.push({q:q.q,a:q.as[i].t,m:0,c:"#ffcc39"});p.busy=true;p.sidWarning=1;ctl();return}
   pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
