@@ -111,6 +111,17 @@ body.home-bg main{max-width:none!important;width:100%!important;height:100svh!im
 @keyframes krillSwimExact{0%,100%{transform:translate(0,0) rotate(0)}30%{transform:translate(3px,-4px) rotate(1deg)}65%{transform:translate(-2px,1px) rotate(-1deg)}}
 @media(max-width:650px){.home-live-board{left:76.8%;top:54%;width:19.5%;height:38.7%;padding:1% .7%}.home-live-board h3{font-size:2vw}.home-score,.home-best{font-size:1.65vw}.home-note{font-size:1.15vw}}
 @media(prefers-reduced-motion:reduce){.home-character{animation:none!important}}
+/* Brief pixel-art loading interstitial */
+.kr-load{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#1684e8 0 48%,#07529e 48% 100%);font-family:ui-monospace,"Courier New",monospace;color:#fff;image-rendering:pixelated}
+.kr-load:before{content:"";position:absolute;left:0;right:0;top:47%;height:7px;background:repeating-linear-gradient(90deg,#b7f0ff 0 18px,#fff 18px 28px,transparent 28px 40px);opacity:.75}
+.kr-load-box{position:relative;width:min(440px,86vw);padding:25px 22px;text-align:center;background:#07366c;border:6px solid #101820;box-shadow:8px 8px 0 #031a36}
+.kr-load-title{font-size:clamp(23px,5vw,36px);font-weight:1000;color:#ffd23f;text-shadow:3px 3px #111;letter-spacing:1px}
+.kr-load-sub{margin:8px 0 16px;font-size:13px;color:#c9edff}
+.kr-load-track{height:22px;padding:4px;background:#071a34;border:3px solid #111}
+.kr-load-fill{height:100%;width:0;background:repeating-linear-gradient(90deg,#45e06f 0 16px,#a8ff9b 16px 20px);animation:krLoad .5s steps(5,end) forwards}
+.kr-load-fish{font-size:34px;margin-top:12px;animation:krFish .5s steps(2,end) infinite alternate}
+@keyframes krLoad{to{width:100%}}@keyframes krFish{to{transform:translateX(12px)}}
+.sid-warning{background:#271e45;border:5px solid #ffcc39;color:#fff;padding:22px;text-align:center;box-shadow:6px 6px 0 #101020}.sid-warning h2{color:#ffdb52;font-size:clamp(22px,5vw,34px)}.sid-warning p{font-size:17px;line-height:1.5}
 
 
 .home-live-board{z-index:8!important;box-sizing:border-box!important;background:#052352!important;opacity:1!important;isolation:isolate!important;box-shadow:inset 0 0 0 1px rgba(180,220,255,.18)!important}
@@ -416,12 +427,14 @@ var full=null;
 function start(){stopTimer();
   if(!game.qs.length||game.qs.some(function(q){return !q.q.trim()||!q.as.length})){alert("Every prompt needs text and at least one answer.");return}
   if(full){game=full;full=null}
-  var all=game.qs.slice(),n=Math.max(1,Math.min(game.pick||7,all.length)),k,r,tmp;
+  var all=game.qs.map(function(q,i){return{q:q,number:i+1}}),n=Math.max(1,Math.min(game.pick||7,all.length)),k,r,tmp;
   full=game;
   for(k=all.length-1;k>0;k--){r=Math.floor(Math.random()*(k+1));tmp=all[k];all[k]=all[r];all[r]=tmp}
-  game=Object.assign({},full,{qs:all.slice(0,n)});
-  p={qi:0,gi:0,used:[],log:[],total:0,busy:false,msg:"",done:false};
-  D=0;T=0;Q=[];cb=null;wt=0;p.col="";p.busy=true;p.intro=1;p.needName=1;p.name=lsName();view="play";render();
+  var selected=all.slice(0,n);
+  game=Object.assign({},full,{qs:selected.map(function(x){return x.q})});
+  p={qi:0,gi:0,used:[],log:[],total:0,busy:false,msg:"",done:false,promptNumbers:selected.map(function(x){return x.number})};
+  D=0;T=0;Q=[];cb=null;wt=0;p.col="";p.busy=true;p.intro=1;p.needName=1;p.name=lsName();view="play";
+  if(Math.random()<0.33){app.innerHTML='<section class="kr-load"><div class="kr-load-box"><div class="kr-load-title">KRILLION.IO</div><div class="kr-load-sub">Preparing your dive...</div><div class="kr-load-track"><div class="kr-load-fill"></div></div><div class="kr-load-fish">🐟 🦐</div></div></section>';setTimeout(function(){if(view==="play")play()},500)}else render();
 }
 var PAL=["#8e9aa6","#4cc38a","#3fa7ff","#b266ff","#ff9f1c","#ffd23f"];
 function rk(i){var t=game.tiers[i];if(!t)return 0;var v=[];game.tiers.forEach(function(x){if(v.indexOf(x.p)<0)v.push(x.p)});v.sort(function(a,b){return a-b});return v.length<2?1:v.indexOf(t.p)/(v.length-1)}
@@ -438,6 +451,7 @@ function play(){
 }
 function ctl(){
   var c=document.getElementById("ctl");if(!c)return;
+  if(p.sidWarning){c.innerHTML='<div class="card sid-warning"><h2>⚠️ SID, YOU KNOW THE RULES.</h2><p>You were given this answer in real life and agreed not to use it to score.</p><p>This answer is worth <b>0 points</b>. The dive will continue.</p><button class="p" onclick="ackSidWarning()">I understand</button></div>';return}
   if(p.needName){c.innerHTML='<div class="card"><div class="q">Who’s diving?</div><div class="row" style="justify-content:center"><input id="nm" maxlength="24" placeholder="Enter your name" value="'+esc(p.name)+'" onkeydown="if(event.key===\'Enter\')setName()" style="max-width:260px"><button class="p" onclick="setName()">Continue</button></div></div>';setTimeout(function(){var e=document.getElementById("nm");if(e)e.focus()},50);return}
   if(p.intro){c.innerHTML='<div class="card"><div class="q">Here comes the dive</div><p class="pill" style="text-align:center">Common answers take one short dive. Niche answers take two, and the colour shows how niche they were. You get 25 seconds per prompt.</p><div class="row" style="justify-content:center">'+(p.introDone?'<button class="p" onclick="skipIntro()">Okay, let’s dive!</button>':'<button onclick="skipIntro()">Skip</button>')+'</div></div>';return}
   if(p.done){
@@ -464,11 +478,16 @@ function submit(){
     return;
   }
   if(p.used.indexOf(p.qi+"-"+i)>-1){p.msg="You already gave that one. Try another!";ctl();return}
-  var t=game.tiers[q.as[i].i]||{n:"",p:0};pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
+  var t=game.tiers[q.as[i].i]||{n:"",p:0};
+  var sidName=/(^|[^a-z])sid([^a-z]|$)/i.test(String(p.name||""));
+  var restrictedPrompt=[1,13,15].indexOf((p.promptNumbers||[])[p.qi])!==-1;
+  if(sidName&&restrictedPrompt){p.used.push(p.qi+"-"+i);p.log.push({q:q.q,a:q.as[i].t,m:0,c:"#ffcc39"});p.busy=true;p.sidWarning=1;ctl();return}
+  pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
   p.log.push({q:q.q,a:v,m:pts,c:col});var from=p.total;p.total+=pts;p.busy=true;p.msg=label;p.col=col;pcol=col;ctl();
   dive(nds===2?[from+pts/2,p.total]:[p.total],after);
   var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep);
 }
+function ackSidWarning(){p.sidWarning=0;after()}
 function after(){
   dismissKrillionPopup();
   p.busy=false;if(p.timeout){p.gi=game.per-1;p.timeout=0}p.gi++;
@@ -615,7 +634,7 @@ async function boardView(){
   var h=head()+'<div class="card"><h2>Shared leaderboard</h2><p class="pill">Everyone sees the same rankings. Only each player’s best score counts.</p><div class="row" style="margin-top:8px"><button class="p" onclick="boardView()">Refresh scores</button><button onclick="go(\'home\')">Back</button></div><p id="boardstatus" class="pill">Loading scores…</p></div>';
   app.innerHTML=h;
   try{
-    var rows=await sbRequest('krillion_scores?select=player_name,game_title,score,details,created_at&order=score.desc&limit=1000');
+    var rows=await sbRequest('krillion_scores?select=id,player_name,game_title,score,details,created_at&order=score.desc&limit=1000');
     if(view!=="board")return;
     var best={};
     rows.forEach(function(r){
@@ -627,7 +646,7 @@ async function boardView(){
       out+='<div class="card"><h2>'+esc(g)+'</h2>';
       groups[g].sort(function(a,b){return Number(b.score)-Number(a.score)}).forEach(function(r,i){
         var log=Array.isArray(r.details)?r.details:[];
-        out+='<details style="margin:6px 0"><summary><b>'+(i+1)+'. '+esc(r.player_name)+'</b> — '+m(r.score)+'</summary>'+log.map(function(l){return '<div class="lg"><span>'+esc(l.q||'')+'</span><span>Rarity: '+(l.m?'+':'')+m(l.m||0)+'</span></div>'}).join('')+'</details>';
+        out+='<details style="margin:6px 0"><summary><b>'+(i+1)+'. '+esc(r.player_name)+'</b> — '+m(r.score)+'</summary>'+log.map(function(l){return '<div class="lg"><span>'+esc(l.q||'')+'</span><span>Rarity: '+(l.m?'+':'')+m(l.m||0)+'</span></div>'}).join('')+(OWNER?'<div style="text-align:right;margin-top:8px"><button class="d" onclick="deleteLeaderboardScore(\''+String(r.id).replace(/'/g,'')+'\')">Delete this score</button></div>':'')+'</details>';
       });out+='</div>';
     });
     if(!out)out='<div class="card pill">No scores yet. Be the first to complete a dive!</div>';
@@ -636,6 +655,12 @@ async function boardView(){
   }catch(e){var status=document.getElementById('boardstatus');if(status)status.textContent='Could not load the shared leaderboard. Check the Supabase table and Row Level Security settings, then refresh.';console.error(e)}
 }
 
+async function deleteLeaderboardScore(id){
+  if(!OWNER||!ownerAuth||!ownerAuth.access_token){alert("Sign in as the administrator to delete scores.");return}
+  if(!confirm("Delete this leaderboard score permanently?"))return;
+  try{var response=await fetch(SB_URL+"/rest/v1/krillion_scores?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{"apikey":SB_KEY,"Authorization":"Bearer "+ownerAuth.access_token,"Prefer":"return=minimal"}});if(!response.ok)throw new Error(await response.text());await boardView()}
+  catch(e){console.error("Score deletion failed",e);alert("Could not delete this score. Supabase may need an administrator-only DELETE policy for krillion_scores.")}
+}
 function lerp(a,b,t){return a+(b-a)*t}
 var STOPS=[[0,[88,200,240]],[250,[28,134,201]],[1000,[11,61,122]],[3000,[7,30,69]],[6000,[2,6,15]]];
 function bg(d){for(var i=1;i<STOPS.length;i++){if(d<=STOPS[i][0]||i===STOPS.length-1){var a=STOPS[i-1],b=STOPS[i],t=Math.max(0,Math.min(1,(d-a[0])/(b[0]-a[0])));
