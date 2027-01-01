@@ -463,7 +463,7 @@ function ctl(){
   var q=game.qs[p.qi];
   c.innerHTML='<div class="card"><div class="pill" style="text-align:center">Prompt '+(p.qi+1)+' of '+game.qs.length+' · answer '+(p.gi+1)+' of '+game.per+'</div><div style="height:8px;border-radius:6px;background:var(--line);margin:8px 0;overflow:hidden"><div id="tb" style="height:100%;width:100%;transition:width .1s linear"></div></div><div class="pill" id="ts" style="text-align:right">'+TL+'s</div><div class="q">'+esc(q.q)+'</div>'+
   '<div class="row"><input id="ans" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="hint()" '+(p.busy?"disabled":"")+' onkeydown="if(event.key===\'Enter\')submit()" style="flex:1 1 200px"><button class="p" '+(p.busy?"disabled":"")+' onclick="submit()">Dive</button></div>'+
-  '<div id="hint" class="pill" style="min-height:22px;margin-top:6px"></div>'+(p.msg?'<div class="res" style="border-left:8px solid '+(p.col||"#8e9aa6")+'">'+p.msg+'</div>':'')+'</div>';
+  '<div id="hint" class="pill" style="min-height:22px;margin-top:6px"></div>'+(p.msg?'<div class="res" style="border-left:8px solid '+(p.col||"#8e9aa6")+'">'+p.msg+'</div>':'')+'<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="d" onclick="exitGame()">Exit to Homepage</button></div></div>';
   var a=document.getElementById("ans");if(a&&!p.busy)a.focus();drawT();
 }
 function submit(){
@@ -481,12 +481,14 @@ function submit(){
   var t=game.tiers[q.as[i].i]||{n:"",p:0};
   var sidName=/sid/i.test(String(p.name||""));
   var restrictedPrompt=[1,13,15].indexOf((p.promptNumbers||[])[p.qi])!==-1;
-  if(sidName&&restrictedPrompt){p.used.push(p.qi+"-"+i);p.log.push({q:q.q,a:q.as[i].t,m:0,c:"#ffcc39"});p.busy=true;p.sidWarning=1;ctl();return}
+  var krillionAnswer=String(t.n||"").toLowerCase().indexOf("one in a krillion")!==-1;
+  if(sidName&&restrictedPrompt&&krillionAnswer){p.used.push(p.qi+"-"+i);p.log.push({q:q.q,a:q.as[i].t,m:0,c:"#ffcc39"});p.busy=true;p.sidWarning=1;ctl();return}
   pts=t.p*10;p.used.push(p.qi+"-"+i);col=tc(q.as[i].i);nds=nd(q.as[i].i);label=esc(t.n)+" · +"+m(pts)+" · "+nds+(nds===2?" dives":" dive");var fb=find(q,v);if(fb&&fb.d>0){label+="<br><small>Autocorrected to “"+esc(q.as[i].t)+"”</small>";v=q.as[i].t}
   p.log.push({q:q.q,a:v,m:pts,c:col});var from=p.total;p.total+=pts;p.busy=true;p.msg=label;p.col=col;pcol=col;ctl();
   dive(nds===2?[from+pts/2,p.total]:[p.total],after);
   var tt=game.tiers[q.as[i].i],ep=pts>0&&game.tiers.some(function(x){return x.p<tt.p})&&rk(q.as[i].i)===1;pop(tt.n,"+"+m(pts)+" · "+nds+(nds===2?" dives":" dive"),col,ep);
 }
+function exitGame(){if(confirm("Exit this dive and return to the homepage? Your current score will not be submitted."))go("home")}
 function ackSidWarning(){p.sidWarning=0;after()}
 function after(){
   dismissKrillionPopup();
